@@ -61,7 +61,16 @@ public class Module : IModule, IHasConfiguration
 
                         openIdConnectOptions.Events.OnRedirectToIdentityProviderForSignOut = context =>
                         {
-                            if (string.IsNullOrEmpty(context.ProtocolMessage.IssuerAddress))
+                            // Google publishes no end_session_endpoint, so it cannot end the session of one
+                            // relying party only. Its /Logout endpoint signs the browser out of every Google account.
+                            if (!options.SignOutFromGoogle)
+                            {
+                                // The platform has already removed its own cookies (SignInManager.SignOutAsync),
+                                // so just go back to the application instead of calling Google.
+                                context.Response.Redirect(string.IsNullOrEmpty(context.Properties?.RedirectUri) ? "/" : context.Properties.RedirectUri);
+                                context.HandleResponse();
+                            }
+                            else if (string.IsNullOrEmpty(context.ProtocolMessage.IssuerAddress))
                             {
                                 context.ProtocolMessage.IssuerAddress = "https://accounts.google.com/Logout";
                             }
