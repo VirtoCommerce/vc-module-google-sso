@@ -51,4 +51,11 @@ public class GoogleSsoOptions
     /// Display dedicated login form or not
     /// </summary>
     public bool HasLoginForm { get; set; } = true;
+
+    /// <summary>
+    /// When true, signing out of Virto Commerce also redirects the browser to https://accounts.google.com/Logout,
+    /// which signs the user out of ALL Google accounts in the browser (Gmail, Drive, etc.).
+    /// Google does not support signing out of a single relying party, so by default only the local session is ended.
+    /// </summary>
+    public bool SignOutFromGoogle { get; set; }
 }
