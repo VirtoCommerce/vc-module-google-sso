@@ -44,6 +44,8 @@ public class Module : IModule, IHasConfiguration
         authBuilder.AddOpenIdConnect(options.AuthenticationType, options.AuthenticationCaption,
             openIdConnectOptions => ConfigureOpenIdConnect(openIdConnectOptions, options));
 
+        authBuilder.AddScheme<AuthenticationSchemeOptions, LocalSignOutHandler>(GetLocalSignOutScheme(options), configureOptions: null);
+
         // register default external provider implementation
         serviceCollection.AddSingleton<GoogleSSOExternalSignInProvider>();
         serviceCollection.AddSingleton(provider => new ExternalSignInProviderConfiguration
@@ -70,7 +72,14 @@ public class Module : IModule, IHasConfiguration
         openIdConnectOptions.Scope.Add("email");
 
         openIdConnectOptions.Events.OnRedirectToIdentityProvider = OnRedirectToIdentityProvider;
-        openIdConnectOptions.Events.OnRedirectToIdentityProviderForSignOut = context => OnRedirectToIdentityProviderForSignOut(context, options.SignOutFromProvider);
+        openIdConnectOptions.Events.OnRedirectToIdentityProviderForSignOut = OnRedirectToIdentityProviderForSignOut;
+
+        if (!options.SignOutFromProvider)
+        {
+            // OpenIdConnectHandler requests the provider's metadata before it raises the sign-out event,
+            // so sign-out would fail when the provider is unavailable.
+            openIdConnectOptions.ForwardSignOut = GetLocalSignOutScheme(options);
+        }
     }
 
     private static Task OnRedirectToIdentityProvider(RedirectContext context)
@@ -84,24 +93,21 @@ public class Module : IModule, IHasConfiguration
         return Task.CompletedTask;
     }
 
-    private static Task OnRedirectToIdentityProviderForSignOut(RedirectContext context, bool signOutFromProvider)
+    private static Task OnRedirectToIdentityProviderForSignOut(RedirectContext context)
     {
         // Google publishes no end_session_endpoint, so it cannot end the session of one
         // relying party only. Its /Logout endpoint signs the browser out of every Google account.
-        if (!signOutFromProvider)
-        {
-            // The platform has already removed its own cookies (SignInManager.SignOutAsync),
-            // so just go back to the application instead of calling Google.
-            var redirectUri = context.Properties?.RedirectUri;
-            context.Response.Redirect(string.IsNullOrEmpty(redirectUri) ? "/" : redirectUri);
-            context.HandleResponse();
-        }
-        else if (string.IsNullOrEmpty(context.ProtocolMessage.IssuerAddress))
+        if (string.IsNullOrEmpty(context.ProtocolMessage.IssuerAddress))
         {
             context.ProtocolMessage.IssuerAddress = "https://accounts.google.com/Logout";
         }
 
         return Task.CompletedTask;
+    }
+
+    private static string GetLocalSignOutScheme(GoogleSsoOptions options)
+    {
+        return $"{options.AuthenticationType}.LocalSignOut";
     }
 
     public void PostInitialize(IApplicationBuilder appBuilder)
