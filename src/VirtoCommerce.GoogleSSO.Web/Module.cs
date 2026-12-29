@@ -61,6 +61,7 @@ public class Module : IModule, IHasConfiguration
 
         openIdConnectOptions.Authority = "https://accounts.google.com";
         openIdConnectOptions.UseTokenLifetime = true;
+        openIdConnectOptions.Prompt = string.IsNullOrEmpty(options.Prompt) ? null : options.Prompt;
         openIdConnectOptions.CallbackPath = new PathString("/signin-google");
         openIdConnectOptions.SignInScheme = IdentityConstants.ExternalScheme;
 
@@ -69,7 +70,7 @@ public class Module : IModule, IHasConfiguration
         openIdConnectOptions.Scope.Add("email");
 
         openIdConnectOptions.Events.OnRedirectToIdentityProvider = OnRedirectToIdentityProvider;
-        openIdConnectOptions.Events.OnRedirectToIdentityProviderForSignOut = context => OnRedirectToIdentityProviderForSignOut(context, options.SignOutFromGoogle);
+        openIdConnectOptions.Events.OnRedirectToIdentityProviderForSignOut = context => OnRedirectToIdentityProviderForSignOut(context, options.SignOutFromProvider);
     }
 
     private static Task OnRedirectToIdentityProvider(RedirectContext context)
@@ -83,11 +84,11 @@ public class Module : IModule, IHasConfiguration
         return Task.CompletedTask;
     }
 
-    private static Task OnRedirectToIdentityProviderForSignOut(RedirectContext context, bool signOutFromGoogle)
+    private static Task OnRedirectToIdentityProviderForSignOut(RedirectContext context, bool signOutFromProvider)
     {
         // Google publishes no end_session_endpoint, so it cannot end the session of one
         // relying party only. Its /Logout endpoint signs the browser out of every Google account.
-        if (!signOutFromGoogle)
+        if (!signOutFromProvider)
         {
             // The platform has already removed its own cookies (SignInManager.SignOutAsync),
             // so just go back to the application instead of calling Google.

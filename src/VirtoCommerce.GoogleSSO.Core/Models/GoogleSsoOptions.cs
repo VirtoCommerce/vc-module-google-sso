@@ -57,5 +57,11 @@ public class GoogleSsoOptions
     /// which signs the user out of ALL Google accounts in the browser (Gmail, Drive, etc.).
     /// Google does not support signing out of a single relying party, so by default only the local session is ended.
     /// </summary>
-    public bool SignOutFromGoogle { get; set; }
+    public bool SignOutFromProvider { get; set; }
+
+    /// <summary>
+    /// The "prompt" parameter of the sign-in request. The default value makes the provider show the account picker,
+    /// so nobody can silently sign in again with the previous user's account. Set an empty value to use the provider's default behavior.
+    /// </summary>
+    public string Prompt { get; set; } = "select_account";
 }
