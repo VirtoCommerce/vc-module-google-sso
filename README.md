@@ -49,6 +49,10 @@ Store Google Client ID, secret values and other sensitive settings in KeyVault S
 }
 ```
 
+By default, signing out of Virto Commerce ends only the Virto Commerce session. Google does not support signing out of a single application: its logout endpoint signs the browser out of **all** Google accounts (Gmail, Drive, and so on). To keep that behavior anyway, set `"SignOutFromProvider": true` in the `GoogleSSO` section.
+
+When a user signs in, Google shows the account picker (`"Prompt": "select_account"`), but does not ask for a password if the user is still signed in to Google. Set `"Prompt": ""` in the `GoogleSSO` section to use the default behavior of Google.
+
 ### Enable Google for Virto Commerce Frontend
 1. Go to Virto Commerce Platform, Stores, select a store 
 1. Click Authentication widget and activate Google sign-in for the store.

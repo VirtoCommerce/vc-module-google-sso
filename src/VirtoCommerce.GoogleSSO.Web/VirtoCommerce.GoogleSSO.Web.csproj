@@ -8,6 +8,9 @@
     <SonarQubeTestProject>false</SonarQubeTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\VirtoCommerce.GoogleSSO.Core\VirtoCommerce.GoogleSSO.Core.csproj" />
     <ProjectReference Include="..\VirtoCommerce.GoogleSSO.Data\VirtoCommerce.GoogleSSO.Data.csproj" />
   </ItemGroup>
